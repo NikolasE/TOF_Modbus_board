@@ -1,0 +1,12 @@
+tracks: min width 0.250 mm (468)
+vias: 59, drill 0.30 mm, dia 0.70 mm, annular 0.200 mm
+track/via to edge: min 0.566 mm
+pads closest to edge: J1.MP 0.55, J1.MP 0.55, J2.MP 0.55, J2.MP 0.55, D1.2 0.90
+zone F.Cu fill to edge: 0.5504999999999995
+zone F.Cu fill to edge: 0.5504999999999995
+holes: H1 2.20 NPTH, H2 2.20 NPTH, J3 0.99 NPTH, J3 0.99 NPTH, J3 0.99 NPTH
+smallest pad-to-pad gaps (bbox): U4 0.000, U2 0.250, U2 0.250, U2 0.250, U2 0.250, U2 0.250
+silk line min width 0.150 mm; text min height 0.80 mm, min stroke 0.150 mm (38 texts)
+component body to edge: J1 0.02, J2 0.03, D1 0.42, D2 0.52, U1 0.52, C1 0.84
+board 56.1 x 20.1 mm, layers 2, thickness 1.6
+fiducials on board: none

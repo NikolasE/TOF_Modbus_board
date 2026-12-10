@@ -1,0 +1,57 @@
+import pcbnew, sys
+from pcbnew import VECTOR2I, FromMM as mm
+OX, OY, W, H = 100, 100, 35, 20
+b = pcbnew.LoadBoard("tof_node_raw.kicad_pcb")
+P = {  # ref: (x, y, rot)
+ "J1": (2.8, 16.8, 90), "J2": (32.2, 3.2, 270), "H1": (2.6, 2.6, 0), "H2": (32.4, 17.4, 0),
+ "U4": (17.5, 3.0, 0), "C7": (13.1, 2.2, 0), "C8": (21.9, 2.2, 0),
+ "R4": (12.1, 5.4, 90), "R5": (14.0, 5.4, 90), "R6": (21.0, 5.4, 90), "R7": (22.9, 5.4, 90),
+ "JP2": (7.8, 2.2, 0), "C5": (9.5, 7.5, 0),
+ "U2": (13.0, 12.5, 180), "C3": (18.3, 11.0, 90), "C4": (18.3, 14.4, 90),
+ "U3": (23.5, 12.5, 0), "C6": (25.3, 8.2, 0), "R3": (20.6, 8.2, 0),
+ "D2": (26.0, 2.0, 0), "R8": (26.0, 4.0, 0),
+ "U1": (8.6, 17.8, 0), "C1": (12.5, 18.2, 0), "C2": (15.8, 18.2, 0), "J3": (18.7, 18.4, 90),
+ "D1": (27.2, 17.9, 0), "R1": (30.0, 13.4, 0), "JP1": (33.2, 13.4, 0),
+}
+for f in b.GetFootprints():
+    r = f.GetReference()
+    if r in P:
+        x, y, rot = P[r]
+        f.SetPosition(VECTOR2I(mm(OX + x), mm(OY + y)))
+        f.SetOrientationDegrees(rot)
+    else:
+        print("unplaced", r)
+    f.Reference().SetTextSize(VECTOR2I(mm(0.8), mm(0.8))); f.Reference().SetTextThickness(mm(0.12))
+# outline
+for d in b.GetDrawings():
+    if d.GetLayer() == pcbnew.Edge_Cuts: b.Remove(d)
+rect = pcbnew.PCB_SHAPE(b); rect.SetShape(pcbnew.SHAPE_T_RECT)
+rect.SetStart(VECTOR2I(mm(OX), mm(OY))); rect.SetEnd(VECTOR2I(mm(OX + W), mm(OY + H)))
+rect.SetLayer(pcbnew.Edge_Cuts); rect.SetWidth(mm(0.1)); b.Add(rect)
+# design rules (JLCPCB-friendly)
+ds = b.GetDesignSettings()
+ds.m_TrackMinWidth = mm(0.15); ds.m_MinClearance = mm(0.15)
+ds.m_ViasMinSize = mm(0.5); ds.m_MinThroughDrill = mm(0.3)
+nc = ds.m_NetSettings.m_DefaultNetClass
+nc.SetTrackWidth(mm(0.25)); nc.SetClearance(mm(0.18)); nc.SetViaDiameter(mm(0.6)); nc.SetViaDrill(mm(0.3))
+OUTF = sys.argv[1] if len(sys.argv) > 1 else "tof_node.kicad_pcb"
+b.Save(OUTF)
+# --- silkscreen reference positions (board-relative mm, rotation)
+REF = {
+ "H1": None, "H2": None,
+ "R4": (10.6, 5.4, 90), "R5": (15.5, 5.4, 90), "R6": (19.5, 5.4, 90), "R7": (24.4, 5.4, 90),
+ "C1": (12.5, 16.9, 0), "U1": (8.6, 15.6, 0), "C2": (15.8, 16.9, 0), "J3": (21.2, 16.4, 0),
+ "JP1": (33.2, 15.3, 0), "R1": (30.0, 12.2, 0), "D2": (28.1, 2.0, 0), "R8": (26.0, 5.3, 0),
+ "C7": (10.8, 2.2, 0), "C8": (21.9, 0.9, 0), "U4": (17.5, 5.6, 0), "C5": (8.6, 6.2, 0),
+ "C6": (25.3, 7.0, 0), "R3": (18.3, 8.2, 0), "U3": (23.5, 12.5, 0), "U2": (13.0, 12.5, 90),
+ "C3": (19.7, 9.4, 0), "C4": (19.7, 16.2, 0), "D1": (27.2, 15.5, 0),
+ "J1": (2.8, 7.5, 0), "J2": (28.3, 6.5, 90), "JP2": (7.8, 4.1, 0),
+}
+b = pcbnew.LoadBoard(OUTF)
+for f in b.GetFootprints():
+    r = f.GetReference(); t = f.Reference()
+    if r not in REF: continue
+    if REF[r] is None: t.SetVisible(False); continue
+    x, y, rot = REF[r]
+    t.SetPosition(VECTOR2I(mm(OX + x), mm(OY + y))); t.SetTextAngleDegrees(rot)
+b.Save(OUTF)
